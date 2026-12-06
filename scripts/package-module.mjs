@@ -240,6 +240,10 @@ function verifyImage(platform, bytes) {
     }
     return;
   }
+  if (platform === "android-arm64") {
+    verifyAndroidSharedObject(bytes);
+    return;
+  }
   const machine = platform === "windows-aarch64" ? 0xaa64 : 0x8664;
   const architecture = platform === "windows-aarch64" ? "ARM64" : "x64";
   const pe = bytes.length >= 64 && bytes.readUInt16LE(0) === 0x5a4d ? bytes.readUInt32LE(60) : 0;
@@ -247,6 +251,66 @@ function verifyImage(platform, bytes) {
       || bytes.readUInt16LE(pe + 4) !== machine || bytes.readUInt16LE(pe + 24) !== 0x20b
       || (bytes.readUInt16LE(pe + 22) & 0x3002) !== 0x0002) {
     throw new Error(`后端产物必须是 Windows ${architecture} PE 可执行文件（不是 DLL）`);
+  }
+}
+
+// 宿主会 dlopen 这个镜像，所以必须是自包含的 ET_DYN 共享库：aarch64、16 KB 页对齐、
+// 不带解释器，且只依赖系统稳定库。与内核侧 registry/package.rs 的校验保持一致。
+const ANDROID_ALLOWED_NEEDED = new Set(["libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so"]);
+
+function verifyAndroidSharedObject(bytes) {
+  const bad = reason => { throw new Error(`后端产物必须是自包含的 Android ARM64 ELF64 共享库：${reason}`); };
+  if (bytes.length < 64 || !bytes.subarray(0, 7).equals(Buffer.from([0x7f, 69, 76, 70, 2, 1, 1]))) bad("不是 ELF64 小端");
+  if (bytes.readUInt16LE(16) !== 3) bad("必须是 ET_DYN 共享库");
+  if (bytes.readUInt16LE(18) !== 183) bad("必须是 EM_AARCH64");
+  if (bytes.readUInt32LE(20) !== 1 || bytes.readUInt16LE(52) !== 64 || bytes.readUInt16LE(54) !== 56) bad("ELF 头不合法");
+  const phoff = Number(bytes.readBigUInt64LE(32));
+  const phnum = bytes.readUInt16LE(56);
+  if (phnum < 1 || phnum > 1024 || phoff < 64 || phoff + phnum * 56 > bytes.length) bad("程序头表越界");
+  const loads = [];
+  let dynamic = null;
+  for (let index = 0; index < phnum; index += 1) {
+    const base = phoff + index * 56;
+    const type = bytes.readUInt32LE(base);
+    const offset = Number(bytes.readBigUInt64LE(base + 8));
+    const address = Number(bytes.readBigUInt64LE(base + 16));
+    const size = Number(bytes.readBigUInt64LE(base + 32));
+    const memSize = Number(bytes.readBigUInt64LE(base + 40));
+    const align = Number(bytes.readBigUInt64LE(base + 48));
+    if (size > 0 && offset + size > bytes.length) bad("段越界");
+    if (type === 1) {
+      if (size > memSize || align < 16384 || (align & (align - 1)) !== 0 || offset % align !== address % align) {
+        bad("PT_LOAD 必须满足 16 KB 页对齐");
+      }
+      loads.push({ offset, address, size });
+    } else if (type === 2) {
+      if (dynamic || size < 16 || size % 16 !== 0) bad("PT_DYNAMIC 不合法");
+      dynamic = { offset, size };
+    } else if (type === 3) {
+      bad("共享库不能带程序解释器");
+    }
+  }
+  if (!loads.length || !dynamic) bad("缺少 PT_LOAD 或 PT_DYNAMIC");
+  const needed = [];
+  let strtab = null;
+  for (let entry = dynamic.offset; entry + 16 <= dynamic.offset + dynamic.size; entry += 16) {
+    const tag = Number(bytes.readBigUInt64LE(entry));
+    const value = Number(bytes.readBigUInt64LE(entry + 8));
+    if (tag === 0) break;
+    if (tag === 5) strtab = value;
+    if (tag === 1) needed.push(value);
+  }
+  if (!needed.length) return;
+  if (strtab === null) bad("缺少 DT_STRTAB");
+  const segment = loads.find(item => strtab >= item.address && strtab - item.address < item.size);
+  if (!segment) bad("DT_STRTAB 不在任何 PT_LOAD 内");
+  const table = segment.offset + (strtab - segment.address);
+  for (const value of needed) {
+    const start = table + value;
+    if (start >= bytes.length) bad("DT_NEEDED 越界");
+    const end = bytes.indexOf(0, start);
+    const name = bytes.subarray(start, end < 0 ? bytes.length : end).toString("utf8");
+    if (!ANDROID_ALLOWED_NEEDED.has(name)) bad(`不允许依赖 ${name}`);
   }
 }
 
@@ -260,7 +324,9 @@ function collectBackends(manifest) {
       || manifest.platforms.some(target => !Object.hasOwn(entrypoints, target))) {
     fail("backend.entrypoints 必须与 platforms 完全一致");
   }
-  if (Object.hasOwn(entrypoints, "android-arm64")) fail("Android 暂不支持原生后端打包");
+  if (Object.hasOwn(entrypoints, "android-arm64") !== (manifest.backend.inprocess_abi !== undefined)) {
+    fail("android-arm64 入口必须且只能与 backend.inprocess_abi 一起声明");
+  }
   const supplied = new Map();
   for (const arg of backendArgs) {
     const match = /^([a-z][a-z0-9_-]*)=(.+)$/.exec(arg);

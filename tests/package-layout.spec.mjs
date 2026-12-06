@@ -144,11 +144,19 @@ test("v4 without a backend packages all four declared frontend targets", () => {
     assert.equal(missing.status, 1, missing.stdout);
     assert.match(missing.stderr, /缺少 linux-x86_64 后端/);
     native.platforms.push("android-arm64");
+    native.backend.entrypoints["android-arm64"] = "backend/android/sample.so";
+    writeFileSync(path, JSON.stringify(native));
+    // 声明 Android 入口却没有钉住进程内 ABI：v4 清单直接拒绝。
+    const missingAbi = run(args);
+    assert.equal(missingAbi.status, 1, missingAbi.stdout);
+    assert.match(missingAbi.stderr, /不符合 v4 清单|inprocess_abi/);
+    native.backend.inprocess_abi = 1;
     native.backend.entrypoints["android-arm64"] = "backend/android/sample";
     writeFileSync(path, JSON.stringify(native));
-    const unsupported = run(args);
-    assert.equal(unsupported.status, 1, unsupported.stdout);
-    assert.match(unsupported.stderr, /Android|不符合 v4 清单/);
+    // Android 入口必须是 .so 共享库。
+    const wrongExtension = run(args);
+    assert.equal(wrongExtension.status, 1, wrongExtension.stdout);
+    assert.match(wrongExtension.stderr, /不符合 v4 清单|android-arm64/);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
