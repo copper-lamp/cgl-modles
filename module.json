@@ -3,11 +3,11 @@
   "id": "copper-lamp.demo-tools",
   "i18n_namespace": "demo-tools",
   "display_name": "示例工具",
-  "description": "查看启动器中的实例，并保存模块自己的配置笔记。",
+  "description": "查看实例、保存笔记，并演示内核组件、版本源扩展与主题令牌。",
   "i18n": {
     "en-US": {
       "display_name": "Demo Tools",
-      "description": "Review launcher instances and keep setup notes in addon-owned storage."
+      "description": "Review instances, keep notes and demonstrate host components, version source extension and theme tokens."
     }
   },
   "author": {
@@ -38,5 +38,8 @@
     "示例"
   ],
   "homepage": "https://github.com/copper-lamp/cgl-modles",
-  "changelog": "CHANGELOG.md"
+  "changelog": "CHANGELOG.md",
+  "extensions": [
+    "game.version-source"
+  ]
 }

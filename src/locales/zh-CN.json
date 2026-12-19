@@ -31,5 +31,10 @@
   "remove": "删除",
   "confirmDelete": "删除「{title}」？",
   "saved": "笔记已保存。",
-  "deleted": "笔记已删除。"
+  "deleted": "笔记已删除。",
+  "versionSourceTitle": "游戏版本源",
+  "versionSourceHint": "启用后只显示 1.21 的 GDK 正式版。下载仍由内核校验和执行。",
+  "versionSourceDefault": "默认",
+  "versionSourceFeatured": "精选",
+  "versionSourceSaveError": "保存失败，已保留之前的版本源。"
 }

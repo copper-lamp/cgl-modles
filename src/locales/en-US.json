@@ -31,5 +31,10 @@
   "remove": "Delete",
   "confirmDelete": "Delete “{title}”?",
   "saved": "Note saved.",
-  "deleted": "Note deleted."
+  "deleted": "Note deleted.",
+  "versionSourceTitle": "Game version source",
+  "versionSourceHint": "Show only 1.21 GDK releases. Downloads remain verified and handled by the kernel.",
+  "versionSourceDefault": "Default",
+  "versionSourceFeatured": "Featured",
+  "versionSourceSaveError": "Could not save the choice. The previous source is still active."
 }

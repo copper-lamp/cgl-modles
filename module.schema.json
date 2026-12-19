@@ -272,6 +272,16 @@
       "minLength": 1,
       "description": "变更记录路径，默认 CHANGELOG.md。提审 bot 读取该文件内容并按 locale 归集为条目 changelog。",
       "pattern": "^(?:(?!\\.{1,2}(?:/|$))[A-Za-z0-9._-]+/)*(?!\\.{1,2}$)[A-Za-z0-9._-]+$"
+    },
+    "extensions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "game.version-source"
+        ]
+      },
+      "description": "Host extension points claimed by this module."
     }
   }
 }

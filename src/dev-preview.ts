@@ -1,5 +1,5 @@
 // Standalone layout preview only. Launcher and storage are deliberately absent.
-import { createApp, h, ref } from "vue";
+import { createApp, defineComponent, h, ref } from "vue";
 import { activate } from "./register";
 import type { AddonRouteV1, CopperHostSdkV1 } from "./sdk/hostSdkV1";
 import "./styles/dev-preview.css";
@@ -16,8 +16,10 @@ const host: CopperHostSdkV1 = {
   onCleanup(fn) { cleanup.push(fn); },
   getCapability() { return undefined; },
   ui: {
+    components: { CoSegmented: defineComponent({ props: ["modelValue", "options", "disabled"], emits: ["update:modelValue"], setup: (props, { emit }) => () => h("div", { role: "group" }, (props.options ?? []).map((option: { value: string; label: string }) => h("button", { type: "button", "aria-pressed": option.value === props.modelValue, disabled: props.disabled, onClick: () => emit("update:modelValue", option.value) }, option.label))) }) },
+    registerExtension() { return () => {}; },
     addRoute(value) { route = value; return () => { route = undefined; }; },
-    addSettingsSection() { throw new Error("Settings sections are unavailable in the standalone preview"); },
+    addSettingsSection() { return () => {}; },
     titlebarTarget,
   },
   i18n: {

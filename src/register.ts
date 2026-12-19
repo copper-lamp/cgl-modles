@@ -1,6 +1,8 @@
 import { Puzzle } from "@lucide/vue";
 import { defineComponent, h } from "vue";
 import ModulePage from "./ModulePage.vue";
+import VersionSourcePanel from "./VersionSourcePanel.vue";
+import { versionSourceState } from "./version-source";
 import { createNotebook } from "./notes";
 import "./styles/module.css";
 import enUS from "./locales/en-US.json";
@@ -11,6 +13,10 @@ import type { ActivateAddonV1 } from "./sdk/hostSdkV1";
 export const activate: ActivateAddonV1 = (host) => {
   host.onCleanup(host.i18n.register({ "en-US": enUS, "zh-CN": zhCN }));
   const notebook = createNotebook(host.getCapability("storage", 1));
+  const versionSource = versionSourceState();
+  void versionSource.load(host.getCapability("storage", 1));
+  host.onCleanup(host.ui.registerExtension("game.version-source", versionSource.mode));
+  host.onCleanup(host.ui.addSettingsSection({ id: "version-source", title: () => host.i18n.t("versionSourceTitle"), component: defineComponent({ name: "VersionSourcePanel", setup: () => () => h(VersionSourcePanel, { host, versionSource }) }) }));
   host.onCleanup(host.ui.addRoute({
     id: "workspace",
     path: `/modules/${host.moduleId}`,
