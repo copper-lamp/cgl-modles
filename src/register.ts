@@ -12,6 +12,17 @@ import type { ActivateAddonV1 } from "./sdk/hostSdkV1";
 // Library import has no side effects: the host provides a fresh SDK on activation.
 export const activate: ActivateAddonV1 = (host) => {
   host.onCleanup(host.i18n.register({ "en-US": enUS, "zh-CN": zhCN }));
+  host.ui.addHomeWidget?.({
+    id: "demo-tools",
+    title: () => host.i18n.t("homeWidgetTitle"),
+    component: defineComponent({
+      name: "DemoToolsHomeWidget",
+      setup: () => () => h("section", { class: "demo-panel" }, [
+        h("strong", host.i18n.t("homeWidgetTitle")),
+        h("p", host.i18n.t("homeWidgetDescription")),
+      ]),
+    }),
+  });
   const notebook = createNotebook(host.getCapability("storage", 1));
   const versionSource = versionSourceState();
   void versionSource.load(host.getCapability("storage", 1));

@@ -1,4 +1,6 @@
 {
+  "homeWidgetTitle": "示例工具小组件",
+  "homeWidgetDescription": "此卡片由示例模块注册，停用模块后会自动移除。",
   "navTitle": "示例工具",
   "title": "实例笔记本",
   "subtitle": "查看启动器中已有的实例，并记录自己的配置笔记。",

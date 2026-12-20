@@ -1,4 +1,6 @@
 {
+  "homeWidgetTitle": "Demo Tools widget",
+  "homeWidgetDescription": "This card is registered by the demo addon and is removed when the addon is disabled.",
   "navTitle": "Demo Tools",
   "title": "Instance notebook",
   "subtitle": "Review the instances known to your launcher and keep your own setup notes.",
