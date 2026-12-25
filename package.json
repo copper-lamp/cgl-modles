@@ -9,6 +9,7 @@
     "build:frontend": "npm run check:types && vite build",
     "build": "npm run build:frontend",
     "build:native": "npm run check:types && vite build --mode native-sample",
+    "build:native:android": "npm run check:types && vite build --mode native-android",
     "package:native": "node scripts/package-module.mjs --native --platform windows-x86_64",
     "schema:native:sync": "node scripts/sync-native-schema.mjs",
     "package": "npm run schema:check && node scripts/package-module.mjs",

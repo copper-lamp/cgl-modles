@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownToLine, ArrowRight, LogOut, Save, Timer, X } from "@lucide/vue";
+import { ArrowDownToLine, ArrowRight, List, LogOut, Save, Timer, X } from "@lucide/vue";
 import { onBeforeUnmount, ref, shallowRef } from "vue";
 import type { AddonJson, CopperHostSdkV1, ModuleBackendV1 } from "../sdk/hostSdkV1";
 
@@ -67,6 +67,9 @@ async function run(method: string, params: AddonJson, timeoutMs?: number) {
         </section>
       </div>
       <div class="native-sample-actions">
+        <button class="native-sample-button" type="button" :disabled="!!request" @click="run('sample.sdk.describe', {})">
+          <List :size="16" aria-hidden="true" /> {{ t("describe") }}
+        </button>
         <button class="native-sample-button" type="button" :disabled="!!request" @click="run('sample.delay', { delayMs: 1000 }, 100)">
           <Timer :size="16" aria-hidden="true" /> {{ t("timeout") }}
         </button>

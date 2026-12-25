@@ -6,6 +6,7 @@
   "privateNote": "私有笔记",
   "save": "保存笔记",
   "read": "读取已保存笔记",
+  "describe": "查询宿主 SDK 能力",
   "timeout": "触发超时",
   "delay": "开始可取消延时",
   "exit": "退出后端",

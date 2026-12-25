@@ -6,6 +6,7 @@
   "privateNote": "Private note",
   "save": "Save note",
   "read": "Read saved note",
+  "describe": "Inspect host SDK capabilities",
   "timeout": "Trigger timeout",
   "delay": "Start cancellable delay",
   "exit": "Exit backend",

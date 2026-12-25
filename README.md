@@ -20,12 +20,12 @@ npm run submit
 
 ## 原生后端样例（可选）
 
-默认模块、CI 和提交索引流程仍使用 v3。Windows x64 的 v4 联调样例单独构建：参见 [构建步骤](docs/发布流程.md#v4-本地联调包) 和 [SDK 契约](docs/模块契约.md#原生后端-sdk)。它通过宿主私有管道调用包内 Rust 后端，演示回显、模块私有笔记、超时、取消和退出。未增加宿主能力授权；原生代码仍以当前用户权限执行，只导入并启用可信来源。
+默认模块、CI 和提交索引流程仍使用 v3。Windows x64 与 Android ARM64 的可选 v4 模板单独构建：参见 [构建步骤](docs/发布流程.md#v4-本地联调包) 和 [SDK 契约](docs/模块契约.md#原生后端-sdk)。Windows 使用宿主管道，Android 使用进程内 ABI。两端都可查询真实的宿主 SDK 能力，并保留回显、私有笔记、超时、取消和退出。模板不申请额外权限；只安装可信来源。
 
 ## 清单与权限
 
 [module.json](module.json) 的 `schema_version: "3"` 选择同窗口装载格式，`api_version: 1` 是索引兼容门槛，`frontend.sdk_version: 1` 选择前端 SDK。不得声明 `backend` 或 `runtime`。唯一导出入口为具名 `activate(host)`；源码类型见 [hostSdkV1.ts](src/sdk/hostSdkV1.ts)。
 
-示例声明 `permissions: []`，使用 [SDK](docs/模块契约.md) 只读实例服务与模块隔离存储。笔记不会外传；不直接访问文件、启动进程、发网络请求或调用 Tauri。模块与宿主在同一窗口运行；SDK 的能力约束不等于浏览器安全沙箱，只安装信任的作者代码。当前 manifest 只声明已支持的 `windows-x86_64`，不要因产物无原生代码就擅自承诺更多平台。
+示例声明 `permissions: []`，使用 [SDK](docs/模块契约.md) 只读实例服务与模块隔离存储。笔记不会外传；不直接访问文件、启动进程、发网络请求或调用 Tauri。模块与宿主在同一窗口运行；SDK 的能力约束不等于浏览器安全沙箱，只安装信任的作者代码。默认清单声明 `windows-x86_64` 和 `android-arm64`；其他目标需要单独验证后再声明。
 
 模板代码为 [MIT](LICENSE)；图标等第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；未签名与公开发布边界见 [DISTRIBUTION_NOTICE.md](DISTRIBUTION_NOTICE.md) 和 [发布流程](docs/发布流程.md)。

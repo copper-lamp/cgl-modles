@@ -46,6 +46,7 @@
     },
     "methods": [
       "sample.echo",
+      "sample.sdk.describe",
       "sample.data.write",
       "sample.data.read",
       "sample.delay",
